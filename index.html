@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YASH — Rocking Star</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#c9a84c; --gold-bright:#f0c040; --dark:#0a0704; --darker:#050302;
+  --orange:#e05c00; --ember:#ff6b1a; --ash:#1a1410; --smoke:#2a2015;
+  --cream:#f0e8d8; --red:#8b1a1a;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--darker);color:var(--cream);font-family:'Oswald',sans-serif;overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+.cursor{position:fixed;width:10px;height:10px;background:var(--gold-bright);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s;mix-blend-mode:difference}
+.cursor-ring{position:fixed;width:38px;height:38px;border:1.5px solid rgba(201,168,76,.7);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--darker);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .9s ease,visibility .9s}
+#loader.hidden{opacity:0;visibility:hidden}
+.ld-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(90px,16vw,220px);letter-spacing:.06em;background:linear-gradient(180deg,#f0c040 0%,#c9a84c 40%,#7a4800 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;animation:lp 1.6s ease-in-out infinite}
+.ld-title::after{content:attr(data-text);position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(255,107,26,.9) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fs .25s steps(2) infinite}
+@keyframes lp{0%,100%{filter:drop-shadow(0 0 25px rgba(201,168,76,.5))}50%{filter:drop-shadow(0 0 70px rgba(224,92,0,.9))}}
+@keyframes fs{0%{opacity:.35;transform:translateY(0)}100%{opacity:.65;transform:translateY(-4px)}}
+.ld-sub{font-family:'Crimson Pro',serif;font-style:italic;color:rgba(201,168,76,.8);font-size:17px;letter-spacing:4px;margin-top:14px;opacity:0;animation:fu .5s 1.1s forwards}
+.ld-bar{width:280px;height:1px;background:rgba(201,168,76,.15);margin-top:44px;overflow:hidden}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold-bright));animation:lf 2.8s ease forwards}
+@keyframes lf{from{width:0}to{width:100%}}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* PARTICLES */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.pt{position:absolute;border-radius:50%;opacity:0;animation:pf linear infinite}
+@keyframes pf{0%{transform:translateY(100vh) scale(0);opacity:0}8%{opacity:1}90%{opacity:.4}100%{transform:translateY(-5vh) scale(.5) translateX(60px);opacity:0}}
+
+/* MOBILE NAV */
+.mob-menu{position:fixed;inset:0;background:rgba(5,3,2,.97);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;transform:translateX(100%);transition:transform .4s cubic-bezier(.77,0,.18,1)}
+.mob-menu.open{transform:translateX(0)}
+.mob-menu a{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--cream);text-decoration:none;letter-spacing:6px;transition:color .3s}
+.mob-menu a:hover{color:var(--gold)}
+
+/* NAV */
+nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:1000;
+  padding:20px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:rgba(5,3,2,.85);   /* Always visible */
+  backdrop-filter:blur(12px);
+  transition:all .3s ease;
+}
+
+nav.scrolled{
+  padding:14px 6%;
+  box-shadow:0 2px 20px rgba(0,0,0,.5);
+}
+
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:5px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:36px;list-style:none;align-items:center}
+.nav-links a{color:rgba(240,232,216,.65);text-decoration:none;font-size:11px;letter-spacing:3px;text-transform:uppercase;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .3s}
+.nav-links a:hover{color:var(--gold-bright)}
+.nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav-cta{background:linear-gradient(135deg,var(--orange),var(--gold));color:var(--dark)!important;padding:10px 22px!important;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);font-weight:600!important}
+.nav-cta::after{display:none!important}
+.nav-burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-burger span{display:block;width:24px;height:2px;background:var(--gold);transition:.3s}
+.nav-burger.active span:nth-child(1){
+  transform:rotate(45deg) translate(5px,5px);
+}
+.nav-burger.active span:nth-child(2){
+  opacity:0;
+}
+.nav-burger.active span:nth-child(3){
+  transform:rotate(-45deg) translate(5px,-5px);
+}
+
+/* HERO */
+#hero{min-height:100vh;position:relative;display:flex;align-items:flex-end;padding-bottom:100px;overflow:hidden}
+.hero-video-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.hero-video-bg iframe{position:absolute;top:50%;left:50%;width:100vw;height:56.25vw;min-height:100vh;min-width:177.78vh;transform:translate(-50%,-50%);border:none;opacity:.42;pointer-events:none}
+.hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,3,2,.65) 0%,rgba(5,3,2,.2) 40%,rgba(5,3,2,.55) 70%,rgba(5,3,2,1) 100%),radial-gradient(ellipse at 30% 60%,rgba(224,92,0,.2) 0%,transparent 60%)}
+.hero-fire-vig{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 100%,rgba(224,92,0,.35) 0%,rgba(139,26,26,.2) 30%,transparent 65%);animation:vp 5s ease-in-out infinite}
+@keyframes vp{0%,100%{opacity:.6}50%{opacity:1}}
+.sparks{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.spark{position:absolute;bottom:0;width:1px;background:linear-gradient(to top,var(--ember),var(--gold-bright),transparent);animation:sr linear infinite;opacity:0}
+@keyframes sr{0%{height:0;opacity:0;transform:translateY(0)}5%{opacity:1;height:80px}100%{height:200px;opacity:0;transform:translateY(-100vh) translateX(40px)}}
+
+/* 3D FLOATING CARD */
+.hero-3d-stage{position:absolute;right:6%;bottom:0;z-index:4;width:clamp(240px,26vw,400px);transform-style:preserve-3d;animation:hf 6s ease-in-out infinite}
+@keyframes hf{0%,100%{transform:translateY(0) rotateY(-4deg)}50%{transform:translateY(-18px) rotateY(4deg)}}
+.card-3d{width:100%;aspect-ratio:.55;position:relative;transform-style:preserve-3d;perspective:800px}
+.card-face{width:100%;height:100%;background:linear-gradient(160deg,rgba(224,92,0,.12) 0%,rgba(10,7,4,.95) 100%);border:1px solid rgba(201,168,76,.22);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:28px;clip-path:polygon(0 0,95% 0,100% 5%,100% 100%,5% 100%,0 95%);overflow:hidden;position:relative}
+.card-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(224,92,0,.22) 0%,transparent 60%),radial-gradient(ellipse at 50% 90%,rgba(240,192,64,.18) 0%,transparent 50%),linear-gradient(180deg,rgba(139,26,26,.28) 0%,rgba(5,3,2,.8) 100%)}
+.card-figure{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);width:62%;filter:drop-shadow(0 0 28px rgba(224,92,0,.7));animation:cf 5s ease-in-out infinite}
+@keyframes cf{0%,100%{filter:drop-shadow(0 0 20px rgba(224,92,0,.5));transform:translateX(-50%) translateY(0)}50%{filter:drop-shadow(0 0 50px rgba(240,192,64,.9));transform:translateX(-50%) translateY(-12px)}}
+.card-name{position:relative;z-index:2;font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:8px;line-height:1;background:linear-gradient(135deg,var(--gold-bright),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+.card-sub{position:relative;z-index:2;font-size:9px;letter-spacing:4px;color:rgba(201,168,76,.6);text-transform:uppercase;text-align:center;margin-top:4px}
+.card-tl,.card-br{position:absolute;width:28px;height:28px;z-index:3}
+.card-tl{top:12px;left:12px;border-top:2px solid var(--gold);border-left:2px solid var(--gold)}
+.card-br{bottom:12px;right:12px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold)}
+/* animated border shimmer */
+.card-shimmer{position:absolute;inset:-40px;background:conic-gradient(transparent 270deg,var(--gold-bright),transparent);animation:spin 6s linear infinite;opacity:.3;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* HERO TEXT */
+.hero-content{position:relative;z-index:5;width:100%;max-width:640px;padding:0 6%}
+.hero-eye{font-family:'Crimson Pro',serif;font-style:italic;font-size:20px;color:var(--gold);letter-spacing:4px;margin-bottom:18px;animation:fu .8s .4s both}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(90px,14vw,180px);line-height:.88;letter-spacing:.02em;animation:fu .8s .6s both}
+.h1-a{display:block;background:linear-gradient(180deg,var(--cream) 0%,rgba(240,232,216,.5) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.h1-b{display:block;background:linear-gradient(180deg,var(--gold-bright) 0%,var(--orange) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gc 3.5s ease-in-out infinite}
+@keyframes gc{0%,100%{filter:drop-shadow(0 0 20px rgba(224,92,0,.5))}50%{filter:drop-shadow(0 0 55px rgba(240,192,64,.9))}}
+.hero-tag{font-size:12px;letter-spacing:5px;color:rgba(240,232,216,.4);text-transform:uppercase;margin-top:22px;animation:fu .8s .8s both}
+.hero-btns{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap;animation:fu .8s 1s both}
+.btn-fire{background:linear-gradient(135deg,var(--orange),var(--gold));color:var(--dark);border:none;padding:15px 38px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;position:relative;overflow:hidden;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);font-weight:600;transition:transform .3s}
+.btn-fire::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.2);transform:translateX(-100%);transition:transform .35s}
+.btn-fire:hover{transform:translateY(-2px)}
+.btn-fire:hover::before{transform:translateX(0)}
+.btn-ghost{background:transparent;color:var(--gold);border:1px solid rgba(201,168,76,.4);padding:15px 38px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:all .3s;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.btn-ghost:hover{background:rgba(201,168,76,.1);border-color:var(--gold);color:var(--gold-bright)}
+.scroll-hint{position:absolute;bottom:28px;left:6%;z-index:5;display:flex;align-items:center;gap:14px;color:rgba(201,168,76,.5);font-size:10px;letter-spacing:4px;text-transform:uppercase;cursor:pointer;animation:fu .8s 1.4s both}
+.scroll-hint:hover{color:var(--gold)}
+.scroll-track{width:50px;height:1px;background:rgba(201,168,76,.2);position:relative;overflow:hidden}
+.scroll-dot{position:absolute;top:0;left:-50%;width:50%;height:100%;background:var(--gold);animation:sd 2s ease-in-out infinite}
+@keyframes sd{0%,100%{left:-50%}50%{left:100%}}
+
+/* COMMON SECTIONS */
+section{position:relative;z-index:2}
+.sec-head{text-align:center;margin-bottom:70px}
+.sec-eye{font-family:'Crimson Pro',serif;font-style:italic;color:var(--gold);font-size:16px;letter-spacing:4px;display:block;margin-bottom:14px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,9vw,110px);line-height:.88;background:linear-gradient(180deg,var(--cream) 0%,rgba(240,232,216,.4) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sec-rule{width:70px;height:1px;margin:22px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.fire-div{height:1px;background:linear-gradient(90deg,transparent 0%,var(--orange) 25%,var(--gold-bright) 50%,var(--orange) 75%,transparent 100%);position:relative}
+.fire-div::before{content:'◈';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--gold);background:var(--darker);padding:0 18px;font-size:14px}
+
+/* TOXIC SECTION */
+#toxic{padding:130px 6%;background:linear-gradient(180deg,var(--darker) 0%,var(--ash) 50%,var(--darker) 100%)}
+.toxic-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center}
+.vid-frame{position:relative;aspect-ratio:16/9;border:1px solid rgba(224,92,0,.3);overflow:hidden}
+.vid-frame::before{content:'';position:absolute;inset:-1px;z-index:-1;background:linear-gradient(45deg,var(--orange),transparent 40%,var(--gold) 60%,transparent);animation:ba 5s linear infinite}
+@keyframes ba{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.vid-frame iframe{width:100%;height:100%;border:none;display:block}
+.tox-h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(65px,9vw,110px);line-height:.88;background:linear-gradient(180deg,var(--gold-bright),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 25px rgba(224,92,0,.4));margin-bottom:6px}
+.tox-sub{font-family:'Crimson Pro',serif;font-style:italic;font-size:19px;color:rgba(201,168,76,.8);letter-spacing:2px;margin-bottom:28px}
+.tox-body{font-family:'Crimson Pro',serif;font-size:18px;line-height:1.85;color:rgba(240,232,216,.7);margin-bottom:18px}
+.rel-tag{display:inline-flex;align-items:center;gap:18px;background:rgba(224,92,0,.08);border:1px solid rgba(224,92,0,.35);padding:16px 24px;margin-top:16px}
+.rel-big{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:4px;color:var(--gold-bright)}
+.rel-sm{font-size:10px;letter-spacing:4px;color:rgba(240,232,216,.45);text-transform:uppercase}
+
+/* ABOUT */
+#about{padding:130px 6%;background:var(--darker);overflow:hidden;position:relative}
+#about::before{content:'YASH';position:absolute;right:-3%;top:50%;transform:translateY(-50%);font-family:'Bebas Neue',sans-serif;font-size:28vw;line-height:1;color:rgba(201,168,76,.025);pointer-events:none}
+.about-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:90px;align-items:center}
+.portrait-wrap{position:relative}
+.portrait-card{aspect-ratio:3/4;background:linear-gradient(160deg,var(--ash),var(--smoke));border:1px solid rgba(201,168,76,.18);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .5s}
+.portrait-card:hover{transform:rotateY(5deg) rotateX(-3deg) scale(1.02)}
+.portrait-abstract{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(224,92,0,.3) 0%,transparent 50%),radial-gradient(ellipse at 30% 80%,rgba(201,168,76,.2) 0%,transparent 50%),linear-gradient(135deg,rgba(139,26,26,.4) 0%,rgba(5,3,2,.85) 100%)}
+.portrait-fig{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70%;z-index:2;filter:drop-shadow(0 0 40px rgba(224,92,0,.8))}
+.portrait-fade{position:absolute;bottom:0;left:0;right:0;height:30%;background:linear-gradient(to top,var(--darker),transparent);z-index:3}
+.p-deco-br{position:absolute;bottom:-16px;right:-16px;width:100px;height:100px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+.p-deco-tl{position:absolute;top:-16px;left:-16px;width:70px;height:70px;border-left:2px solid rgba(201,168,76,.35);border-top:2px solid rgba(201,168,76,.35)}
+.ab-eye{font-family:'Crimson Pro',serif;font-style:italic;font-size:19px;color:var(--gold);letter-spacing:3px;margin-bottom:18px;display:block}
+.ab-h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,90px);line-height:.88;margin-bottom:28px}
+.ab-h2 .ng{display:block;background:linear-gradient(135deg,var(--gold-bright),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ab-p{font-family:'Crimson Pro',serif;font-size:18px;line-height:1.9;color:rgba(240,232,216,.7);margin-bottom:18px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:50px;border-top:1px solid rgba(201,168,76,.2);padding-top:40px}
+.stat{padding:0 20px;border-right:1px solid rgba(201,168,76,.1)}
+.stat:first-child{padding-left:0}
+.stat:last-child{border-right:none}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:1;background:linear-gradient(135deg,var(--gold-bright),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:10px;letter-spacing:3px;color:rgba(240,232,216,.35);text-transform:uppercase;margin-top:4px}
+
+/* MOVIES */
+#movies{padding:130px 6%;background:linear-gradient(180deg,var(--darker) 0%,#0d0908 50%,var(--darker) 100%)}
+.movies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:18px}
+.movie-card{aspect-ratio:2/3;position:relative;overflow:hidden;cursor:pointer;border:1px solid rgba(201,168,76,.1);transition:transform .4s,border-color .4s,box-shadow .4s;clip-path:polygon(0 0,92% 0,100% 8%,100% 100%,8% 100%,0 92%)}
+.movie-card:hover{transform:translateY(-10px) scale(1.03);border-color:rgba(201,168,76,.5);box-shadow:0 20px 60px rgba(224,92,0,.25)}
+.mc-bg{position:absolute;inset:0;transition:transform .5s}
+.movie-card:hover .mc-bg{transform:scale(1.1)}
+.mc-ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,rgba(5,3,2,.85) 70%,rgba(5,3,2,1) 100%);z-index:1}
+.mc-hov{position:absolute;inset:0;background:rgba(224,92,0,.15);z-index:1;opacity:0;transition:opacity .3s}
+.movie-card:hover .mc-hov{opacity:1}
+.mc-c{position:absolute;bottom:0;left:0;right:0;padding:18px 14px;z-index:2}
+.mc-t{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1.5px;line-height:1.1;color:var(--cream)}
+.mc-y{font-size:11px;letter-spacing:3px;color:var(--gold);margin-top:4px}
+.mc-g{font-size:10px;letter-spacing:2px;color:rgba(240,232,216,.4);margin-top:5px;text-transform:uppercase}
+.mc-badge{position:absolute;top:12px;right:12px;z-index:3;background:rgba(224,92,0,.85);padding:4px 10px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--cream);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.mc-badge.up{background:rgba(201,168,76,.9);color:var(--dark)}
+.pal-fire{background:linear-gradient(160deg,#1a0804 0%,#4a1a06 40%,#0d0502 100%)}
+.pal-ocean{background:linear-gradient(160deg,#040a1a 0%,#0a1f4a 40%,#020509 100%)}
+.pal-forest{background:linear-gradient(160deg,#041a08 0%,#0a3d15 40%,#020b04 100%)}
+.pal-royal{background:linear-gradient(160deg,#0d0418 0%,#280a40 40%,#07020e 100%)}
+.pal-gold{background:linear-gradient(160deg,#1a1404 0%,#3d2e08 40%,#0d0a02 100%)}
+.pal-ash{background:linear-gradient(160deg,#0a0a0a 0%,#1e1a12 40%,#050505 100%)}
+.pal-blood{background:linear-gradient(160deg,#1a0404 0%,#3d0808 40%,#0d0202 100%)}
+
+/* GALLERY */
+#gallery{padding:60px 0;overflow:hidden;background:var(--darker)}
+.gal-track{display:flex;gap:18px;animation:mq 35s linear infinite;width:max-content}
+.gal-track:hover{animation-play-state:paused}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.gal-item{width:280px;height:180px;flex-shrink:0;overflow:hidden;border:1px solid rgba(201,168,76,.08);position:relative;cursor:pointer}
+.gal-inner{width:100%;height:100%;transition:transform .4s}
+.gal-track:hover .gal-item:hover .gal-inner{transform:scale(1.08)}
+.gal-lbl{position:absolute;bottom:10px;left:12px;font-size:10px;letter-spacing:3px;color:rgba(201,168,76,.55);z-index:2}
+
+/* AWARDS */
+#awards{padding:130px 6%;background:var(--darker)}
+.awards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+.award-card{border:1px solid rgba(201,168,76,.12);padding:34px 28px;background:linear-gradient(135deg,rgba(201,168,76,.03),transparent);position:relative;overflow:hidden;transition:border-color .3s,transform .3s,box-shadow .3s}
+.award-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:linear-gradient(to bottom,var(--gold-bright),var(--orange));transition:height .4s}
+.award-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.award-card:hover::before{height:100%}
+.aw-icon{margin-bottom:20px}
+.aw-icon svg{width:28px;height:28px;stroke:var(--gold);stroke-width:1.5;fill:none}
+.aw-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--gold);margin-bottom:6px}
+.aw-year{font-size:11px;letter-spacing:3px;color:rgba(240,232,216,.4);margin-bottom:14px}
+.aw-desc{font-family:'Crimson Pro',serif;font-size:16px;line-height:1.7;color:rgba(240,232,216,.6)}
+
+/* CONNECT */
+#connect{padding:130px 6%;background:linear-gradient(180deg,var(--darker),#120b06,var(--darker));text-align:center}
+.conn-copy{font-family:'Crimson Pro',serif;font-size:20px;line-height:1.8;color:rgba(240,232,216,.6);max-width:560px;margin:0 auto 50px}
+.social-grid{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.social-card{display:flex;flex-direction:column;align-items:center;gap:12px;border:1px solid rgba(201,168,76,.2);padding:28px 36px;color:var(--cream);text-decoration:none;transition:all .3s;position:relative;overflow:hidden;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);min-width:155px}
+.social-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(224,92,0,.1),rgba(201,168,76,.08));opacity:0;transition:opacity .3s}
+.social-card:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 16px 40px rgba(224,92,0,.2)}
+.social-card:hover::before{opacity:1}
+.social-card svg{width:26px;height:26px;stroke:var(--gold);stroke-width:1.5;fill:none;transition:transform .3s}
+.social-card:hover svg{transform:scale(1.2)}
+.social-nm{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(240,232,216,.6)}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(201,168,76,.1);padding:40px 6%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;background:var(--darker)}
+.ft-logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:5px;color:var(--gold)}
+.ft-copy{font-family:'Crimson Pro',serif;font-style:italic;color:rgba(240,232,216,.3);font-size:14px}
+.ft-nav{display:flex;gap:24px}
+.ft-nav a{font-size:10px;letter-spacing:2px;color:rgba(240,232,216,.3);text-decoration:none;transition:color .3s}
+.ft-nav a:hover{color:var(--gold)}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(45px);transition:opacity .85s ease,transform .85s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* grain */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9990;opacity:.45}
+
+/* RESPONSIVE */
+@media(max-width:960px){.toxic-grid{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr}.portrait-wrap{max-width:300px;margin:0 auto}.hero-3d-stage{display:none}nav .nav-links{display:none}.nav-burger{display:flex}}
+@media(max-width:600px){#hero{padding-bottom:70px}.hero-content{padding:0 5%}#toxic,#about,#movies,#awards,#connect{padding:80px 5%}.movies-grid{grid-template-columns:repeat(2,1fr);gap:12px}.stats-row{grid-template-columns:1fr 1fr}.stat:last-child{border-right:none}footer{flex-direction:column;text-align:center}.ft-nav{justify-content:center}}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+<div id="particles"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-title" data-text="TOXIC">TOXIC</div>
+  <p class="ld-sub">A Fairy Tale for Grown-Ups</p>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+
+<!-- MOBILE NAV -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#hero" onclick="closeMob()">Home</a>
+  <a href="#toxic" onclick="closeMob()">Toxic</a>
+  <a href="#about" onclick="closeMob()">Yash</a>
+  <a href="#movies" onclick="closeMob()">Filmography</a>
+  <a href="#awards" onclick="closeMob()">Awards</a>
+  <a href="#connect" onclick="closeMob()">Connect</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">YASH</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#toxic">Toxic</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#movies">Filmography</a></li>
+    <li><a href="#awards">Awards</a></li>
+    <li><a href="#connect" class="nav-cta">Connect</a></li>
+  </ul>
+  <button class="nav-burger" id="burger" onclick="toggleMob()" aria-label="Menu">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+</nav>
+
+<!-- ══════ HERO ══════ -->
+<section id="hero">
+  <!-- Toxic teaser as muted autoplay BG video -->
+  <div class="hero-video-bg">
+    <iframe id="ytBg"
+      src="https://www.youtube.com/embed/LYK5ETKbODE?autoplay=1&mute=1&loop=1&playlist=LYK5ETKbODE&controls=0&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&playsinline=1&start=4"
+      allow="autoplay;encrypted-media" allowfullscreen>
+    </iframe>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-fire-vig"></div>
+  <div class="sparks" id="sparks"></div>
+
+  <!-- 3D CARD with SVG silhouette -->
+  <div class="hero-3d-stage" id="stage3d">
+    <div class="card-3d">
+      <div class="card-face">
+        <div class="card-shimmer"></div>
+        <div class="card-bg"></div>
+        <div class="card-tl"></div>
+        <div class="card-br"></div>
+        <!-- Yash-inspired silhouette: wide hat, long coat, gun -->
+        <svg class="card-figure" viewBox="0 0 200 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Wide brim hat -->
+          <ellipse cx="100" cy="44" rx="60" ry="13" fill="rgba(201,168,76,.55)"/>
+          <rect x="73" y="19" width="54" height="32" rx="5" fill="rgba(201,168,76,.75)"/>
+          <ellipse cx="100" cy="44" rx="60" ry="13" fill="rgba(224,92,0,.5)"/>
+          <!-- Head -->
+          <ellipse cx="100" cy="68" rx="22" ry="26" fill="rgba(201,168,76,.65)"/>
+          <!-- Beard -->
+          <ellipse cx="100" cy="87" rx="17" ry="11" fill="rgba(50,25,5,.85)"/>
+          <!-- Neck -->
+          <rect x="91" y="92" width="18" height="14" fill="rgba(185,145,75,.65)"/>
+          <!-- Long coat body -->
+          <path d="M54 106 Q48 195 42 255 L70 260 L82 192 L100 202 L118 192 L130 260 L158 255 Q152 195 146 106 Q130 96 100 96 Q70 96 54 106Z" fill="rgba(14,9,2,.92)"/>
+          <!-- Coat lapels/collar -->
+          <path d="M100 101 L87 138 L100 158 L113 138Z" fill="rgba(28,18,5,.85)"/>
+          <!-- Left arm raised (gun hand) -->
+          <path d="M54 112 Q27 117 15 106 Q9 100 15 94 Q23 88 37 102 Q46 108 54 112Z" fill="rgba(14,9,2,.92)"/>
+          <!-- Gun -->
+          <rect x="5" y="87" width="22" height="10" rx="2.5" fill="rgba(110,110,110,.9)" transform="rotate(-14 5 87)"/>
+          <rect x="14" y="94" width="7" height="16" rx="1.5" fill="rgba(80,80,80,.9)" transform="rotate(-14 14 94)"/>
+          <!-- Muzzle flash -->
+          <polygon points="-1,83 -12,80 -10,90 -17,87 -2,96" fill="rgba(240,192,64,.95)" transform="rotate(-14 -1 83)"/>
+          <!-- Right arm down -->
+          <path d="M146 112 Q170 122 181 119 Q188 116 186 109 Q182 103 167 110 Q158 114 146 112Z" fill="rgba(14,9,2,.92)"/>
+          <!-- Coat tails long -->
+          <path d="M70 202 L58 310 L92 310 L100 260 L108 310 L142 310 L130 202Z" fill="rgba(12,7,2,.95)"/>
+          <!-- Boots -->
+          <rect x="60" y="300" width="32" height="38" rx="5" fill="rgba(8,5,1,.97)"/>
+          <rect x="108" y="300" width="32" height="38" rx="5" fill="rgba(8,5,1,.97)"/>
+          <!-- Boot buckles -->
+          <rect x="67" y="311" width="18" height="6" rx="1.5" fill="rgba(201,168,76,.55)"/>
+          <rect x="115" y="311" width="18" height="6" rx="1.5" fill="rgba(201,168,76,.55)"/>
+          <!-- chain/necklace -->
+          <path d="M88 106 Q100 115 112 106" stroke="rgba(201,168,76,.5)" stroke-width="2" fill="none"/>
+        </svg>
+
+        <div class="portrait-fade" style="background:linear-gradient(to top,#070502,transparent);z-index:1"></div>
+        <div class="card-name">YASH</div>
+        <div class="card-sub">Rocking Star · Toxic · 19.03.26</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO TEXT -->
+  <div class="hero-content">
+    <p class="hero-eye">Rocking Star</p>
+    <h1 class="hero-h1">
+      <span class="h1-a">NAVEEN</span>
+      <span class="h1-b">YASH</span>
+    </h1>
+    <p class="hero-tag">Kannada Cinema · Global Icon · Daddy Is Home</p>
+    <div class="hero-btns">
+      <a href="#toxic" class="btn-fire">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><polygon points="5,3 19,12 5,21"/></svg>
+        Watch Toxic Teaser
+      </a>
+      <a href="#movies" class="btn-ghost">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M17 7h5M2 17h5M17 17h5"/></svg>
+        Filmography
+      </a>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('toxic').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-track"><div class="scroll-dot"></div></div>
+    <span>Scroll Down</span>
+  </div>
+</section>
+
+<div class="fire-div"></div>
+
+<!-- ══════ TOXIC ══════ -->
+<section id="toxic">
+  <div class="sec-head reveal">
+    <span class="sec-eye">Coming Soon · In Cinemas Worldwide</span>
+    <h2 class="sec-title">TOXIC</h2>
+    <div class="sec-rule"></div>
+  </div>
+  <div class="toxic-grid reveal">
+    <div class="vid-frame">
+      <iframe src="https://www.youtube.com/embed/LYK5ETKbODE?rel=0&modestbranding=1"
+        title="Toxic Official Teaser – Rocking Star Yash"
+        allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen>
+      </iframe>
+    </div>
+    <div>
+      <h2 class="tox-h2">TOXIC</h2>
+      <p class="tox-sub">A Fairy Tale for Grown-Ups</p>
+      <p class="tox-body">The most anticipated film of 2026. Rocking Star Yash returns as a character of unparalleled intensity — raw, visceral, and unforgettable. <em>Daddy is home.</em></p>
+      <p class="tox-body">Directed by <strong>Geetu Mohandas</strong>. Produced by <strong>KVN Productions</strong> &amp; <strong>Monster Mind Creations</strong>. A cinematic spectacle shot across multiple countries.</p>
+      <div class="rel-tag">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(240,192,64,.7)" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <div><div class="rel-big">19.03.2026</div><div class="rel-sm">Worldwide Theatrical Release</div></div>
+      </div>
+      <div style="margin-top:28px;display:flex;gap:14px;flex-wrap:wrap">
+        <a href="https://youtu.be/LYK5ETKbODE" target="_blank" class="btn-fire">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>
+          Official Teaser
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY STRIP -->
+<div id="gallery"><div class="gal-track" id="galTrack"></div></div>
+
+<div class="fire-div"></div>
+
+<!-- ══════ ABOUT ══════ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="portrait-wrap reveal">
+      <div class="p-deco-tl"></div>
+      <div class="portrait-card">
+        <div class="portrait-abstract"></div>
+        <svg class="portrait-fig" viewBox="0 0 200 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="40" rx="64" ry="14" fill="rgba(201,168,76,.5)"/>
+          <rect x="74" y="13" width="52" height="34" rx="5" fill="rgba(201,168,76,.7)"/>
+          <ellipse cx="100" cy="40" rx="64" ry="14" fill="rgba(224,92,0,.55)"/>
+          <ellipse cx="100" cy="70" rx="24" ry="28" fill="rgba(201,168,76,.65)"/>
+          <ellipse cx="100" cy="91" rx="18" ry="12" fill="rgba(50,25,5,.85)"/>
+          <rect x="90" y="95" width="20" height="16" fill="rgba(180,140,70,.65)"/>
+          <path d="M50 110 Q44 200 38 262 L68 268 L80 198 L100 208 L120 198 L132 268 L162 262 Q156 200 150 110 Q132 99 100 99 Q68 99 50 110Z" fill="rgba(13,8,2,.93)"/>
+          <path d="M100 104 L86 142 L100 164 L114 142Z" fill="rgba(26,16,4,.87)"/>
+          <path d="M50 116 Q24 122 12 110 Q6 104 12 97 Q20 90 35 105 Q43 112 50 116Z" fill="rgba(13,8,2,.93)"/>
+          <rect x="2" y="88" width="24" height="11" rx="3" fill="rgba(110,110,110,.88)" transform="rotate(-13 2 88)"/>
+          <rect x="12" y="96" width="8" height="17" rx="2" fill="rgba(80,80,80,.88)" transform="rotate(-13 12 96)"/>
+          <polygon points="-4,82 -14,79 -12,90 -19,87 -3,97" fill="rgba(240,192,64,.95)" transform="rotate(-13 -4 82)"/>
+          <path d="M150 116 Q175 128 187 125 Q194 122 192 114 Q188 107 172 115 Q162 118 150 116Z" fill="rgba(13,8,2,.93)"/>
+          <path d="M68 208 L54 322 L90 322 L100 266 L110 322 L146 322 L132 208Z" fill="rgba(11,6,1,.96)"/>
+          <rect x="56" y="312" width="34" height="46" rx="5" fill="rgba(7,4,1,.97)"/>
+          <rect x="110" y="312" width="34" height="46" rx="5" fill="rgba(7,4,1,.97)"/>
+          <rect x="64" y="324" width="18" height="6" rx="2" fill="rgba(201,168,76,.5)"/>
+          <rect x="118" y="324" width="18" height="6" rx="2" fill="rgba(201,168,76,.5)"/>
+          <path d="M86 108 Q100 118 114 108" stroke="rgba(201,168,76,.45)" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="portrait-fade"></div>
+      </div>
+      <div class="p-deco-br"></div>
+    </div>
+
+    <div class="reveal">
+      <span class="ab-eye">The Rocking Star</span>
+      <h2 class="ab-h2">Naveen Kumar<br><span class="ng">Gowda</span></h2>
+      <p class="ab-p">Born on <strong>January 8, 1986</strong> in Hassan, Karnataka, Naveen Kumar Gowda — known to the world as <strong>Yash</strong> — began his journey in theatre and Kannada television. His raw charisma and intense screen presence built a loyal fan army across Sandalwood within years of his film debut.</p>
+      <p class="ab-p">His role as <strong>Rocky Bhai</strong> in the KGF franchise transcended language barriers and made him a pan-India icon. KGF: Chapter 2 grossed over <strong>₹1,200 crore</strong> worldwide — the highest ever for a Kannada film. Now in <strong>Toxic</strong>, he embarks on a darker, more complex journey unlike anything before.</p>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-n">21</div><div class="stat-l">Films</div></div>
+        <div class="stat"><div class="stat-n">₹1.2K<span style="font-size:24px">Cr</span></div><div class="stat-l">KGF2 Box Office</div></div>
+        <div class="stat"><div class="stat-n">40M+</div><div class="stat-l">Global Fans</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ MOVIES ══════ -->
+<section id="movies">
+  <div class="sec-head reveal">
+    <span class="sec-eye">21 Films · Yash's Complete Journey</span>
+    <h2 class="sec-title">FILMOGRAPHY</h2>
+    <div class="sec-rule"></div>
+  </div>
+  <div class="movies-grid" id="moviesGrid"></div>
+</section>
+
+<div class="fire-div" style="margin:0 6%"></div>
+
+<!-- ══════ AWARDS ══════ -->
+<section id="awards">
+  <div class="sec-head reveal">
+    <span class="sec-eye">Recognition · Glory · Legacy</span>
+    <h2 class="sec-title">AWARDS</h2>
+    <div class="sec-rule"></div>
+  </div>
+  <div class="awards-grid" id="awardsGrid"></div>
+</section>
+
+<!-- ══════ CONNECT ══════ -->
+<section id="connect">
+  <div class="sec-head reveal">
+    <span class="sec-eye">Stay in the Universe</span>
+    <h2 class="sec-title">FOLLOW<br>THE STAR</h2>
+    <div class="sec-rule"></div>
+  </div>
+  <p class="conn-copy reveal">Follow Rocking Star Yash for exclusive updates on Toxic, behind-the-scenes moments, and more from the world of Sandalwood's global icon.</p>
+  <div class="social-grid reveal" id="socialGrid"></div>
+</section>
+
+<footer>
+  <div class="ft-logo">YASH</div>
+  <div class="ft-copy">Rocking Star · Kannada Cinema's Global Icon</div>
+  <nav class="ft-nav">
+    <a href="#hero">Home</a><a href="#toxic">Toxic</a><a href="#about">About</a>
+    <a href="#movies">Movies</a><a href="#awards">Awards</a><a href="#connect">Connect</a>
+  </nav>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hidden'),3100));
+
+// CURSOR
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.movie-card,.award-card,.social-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';cur.style.background='var(--orange)'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';cur.style.background='var(--gold-bright)'});
+});
+
+// PARTICLES
+const pC=document.getElementById('particles');
+for(let i=0;i<50;i++){
+  const p=document.createElement('div');p.className='pt';
+  const s=1+Math.random()*3;
+  p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${5+Math.random()*10}s;animation-delay:${Math.random()*10}s;background:${['#c9a84c','#e05c00','#ff6b1a','rgba(255,255,255,.6)'][0|Math.random()*4]}`;
+  pC.appendChild(p);
+}
+
+// SPARKS
+const sC=document.getElementById('sparks');
+for(let i=0;i<20;i++){
+  const s=document.createElement('div');s.className='spark';
+  s.style.cssText=`left:${Math.random()*100}%;height:${40+Math.random()*120}px;animation-duration:${2+Math.random()*5}s;animation-delay:${Math.random()*8}s;`;
+  sC.appendChild(s);
+}
+
+// NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+// MOBILE NAV
+function toggleMob(){
+  const menu = document.getElementById('mobMenu');
+  const burger = document.getElementById('burger');
+
+  menu.classList.toggle('open');
+  burger.classList.toggle('active');
+
+  document.body.style.overflow =
+    menu.classList.contains('open') ? 'hidden' : 'auto';
+}
+
+function closeMob(){
+  document.getElementById('mobMenu').classList.remove('open');
+  document.body.style.overflow = 'auto';
+}
+
+// 3D card tilt on mouse move
+const stage=document.getElementById('stage3d');
+if(stage){
+  document.addEventListener('mousemove',e=>{
+    const dx=(e.clientX-window.innerWidth/2)/(window.innerWidth/2);
+    const dy=(e.clientY-window.innerHeight/2)/(window.innerHeight/2);
+    stage.style.transform=`rotateY(${dx*9}deg) rotateX(${-dy*6}deg)`;
+  });
+}
+
+// YASH'S ACTUAL FILMOGRAPHY
+const MOVIES=[
+  {t:'Toxic',y:'2026',g:'Action · Thriller',p:'pal-fire',b:'Upcoming',up:true},
+  {t:'KGF: Chapter 2',y:'2022',g:'Action · Drama',p:'pal-blood',b:'Blockbuster'},
+  {t:'KGF: Chapter 1',y:'2018',g:'Action · Drama',p:'pal-blood',b:'Blockbuster'},
+  {t:'Santhu Straight Forward',y:'2016',g:'Action · Romance',p:'pal-ocean',b:'Hit'},
+  {t:'Masterpiece',y:'2015',g:'Action · Comedy',p:'pal-gold',b:'Hit'},
+  {t:'Mr. & Mrs. Ramachari',y:'2014',g:'Romance · Drama',p:'pal-royal',b:'Superhit'},
+  {t:'Gajakesari',y:'2014',g:'Action · Fantasy',p:'pal-forest',b:'Hit'},
+  {t:'Googly',y:'2013',g:'Romance · Comedy',p:'pal-ocean',b:'Blockbuster'},
+  {t:'Raja Huli',y:'2013',g:'Action · Comedy',p:'pal-fire',b:'Hit'},
+  {t:'Chandra',y:'2013',g:'Romance · Drama',p:'pal-ash',b:'Release'},
+  {t:'Drama',y:'2012',g:'Romance · Drama',p:'pal-gold',b:'Blockbuster'},
+  {t:'Lucky',y:'2012',g:'Romance · Comedy',p:'pal-royal',b:'Average'},
+  {t:'Jaanu',y:'2012',g:'Romance · Drama',p:'pal-ocean',b:'Average'},
+  {t:'Kirataka',y:'2011',g:'Action · Romance',p:'pal-fire',b:'Hit'},
+  {t:'Modalasala',y:'2011',g:'Action · Drama',p:'pal-ash',b:'Hit'},
+  {t:'Rajadhani',y:'2010',g:'Action · Crime',p:'pal-blood',b:'Hit'},
+  {t:'Gokula',y:'2009',g:'Drama · Romance',p:'pal-forest',b:'Average'},
+  {t:'Rocky',y:'2008',g:'Action · Romance',p:'pal-fire',b:'Debut Lead'},
+  {t:'Moggina Manasu',y:'2008',g:'Drama · Romance',p:'pal-royal',b:'Award Winner'},
+  {t:'Jambada Hudugi',y:'2007',g:'Romance · Drama',p:'pal-ash',b:'Debut'},
+];
+
+const mg=document.getElementById('moviesGrid');
+MOVIES.forEach((m,i)=>{
+  mg.innerHTML+=`<div class="movie-card reveal" style="transition-delay:${(i%6)*.06}s">
+    <div class="mc-bg ${m.p}"><div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(224,92,0,.18) 0%,transparent 60%)"></div></div>
+    <div class="mc-ov"></div><div class="mc-hov"></div>
+    <div class="mc-badge ${m.up?'up':''}">${m.b}</div>
+    <div class="mc-c"><div class="mc-t">${m.t}</div><div class="mc-y">${m.y}</div><div class="mc-g">${m.g}</div></div>
+  </div>`;
+});
+
+// AWARDS
+const ICONS={
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+  star:'<polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2"/>',
+  film:'<rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="17" y1="7" x2="22" y2="7"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="2" y1="17" x2="7" y2="17"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>',
+  zap:'<polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>',
+  crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+};
+const AWARDS=[
+  {i:'trophy',t:'Filmfare Award South',y:'2023',d:'Best Actor (Kannada) – KGF: Chapter 2'},
+  {i:'star',t:'SIIMA Award',y:'2023',d:'Best Actor & Most Popular Actor – KGF: Chapter 2'},
+  {i:'film',t:'Filmfare Award South',y:'2019',d:'Best Actor (Kannada) – KGF: Chapter 1'},
+  {i:'award',t:'SIIMA Award',y:'2019',d:'Best Actor (Kannada) – KGF: Chapter 1'},
+  {i:'zap',t:'Zee Cine Award',y:'2023',d:'Favourite Star of the Year – Pan India'},
+  {i:'crown',t:'Vikatan Award',y:'2022',d:'Pan-India Superstar of the Year'},
+  {i:'heart',t:'Filmfare Best Supporting',y:'2009',d:'Best Supporting Actor (Kannada) – Moggina Manasu'},
+  {i:'globe',t:'IIFA Utsavam',y:'2023',d:'Best Actor in a Leading Role – KGF: Chapter 2'},
+];
+const ag=document.getElementById('awardsGrid');
+AWARDS.forEach(a=>{
+  ag.innerHTML+=`<div class="award-card reveal">
+    <div class="aw-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">${ICONS[a.i]}</svg></div>
+    <div class="aw-title">${a.t}</div><div class="aw-year">${a.y}</div><div class="aw-desc">${a.d}</div>
+  </div>`;
+});
+
+// SOCIAL
+const SI={
+  instagram:'<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
+  twitter:'<path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>',
+  facebook:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  youtube:'<path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75,15.02 15.5,12 9.75,8.98 9.75,15.02"/>',
+};
+const SOCIALS=[
+  {n:'Instagram',url:'https://www.instagram.com/thenameisyash/',ic:'instagram'},
+  {n:'Twitter / X',url:'https://twitter.com/TheNameIsYash',ic:'twitter'},
+  {n:'Facebook',url:'https://www.facebook.com/TheNameIsYash',ic:'facebook'},
+  {n:'YouTube',url:'https://www.youtube.com/@KVNProductions',ic:'youtube'},
+];
+const sg=document.getElementById('socialGrid');
+SOCIALS.forEach(s=>{
+  sg.innerHTML+=`<a href="${s.url}" target="_blank" class="social-card">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">${SI[s.ic]}</svg>
+    <span class="social-nm">${s.n}</span>
+  </a>`;
+});
+
+// GALLERY
+const GL=[
+  {l:'KGF Universe',c:'pal-blood'},{l:'Toxic 2026',c:'pal-fire'},{l:'Rocky Bhai',c:'pal-blood'},
+  {l:'Rocking Star',c:'pal-gold'},{l:'On Set',c:'pal-ash'},{l:'KGF Chapter 2',c:'pal-blood'},
+  {l:'Daddy Is Home',c:'pal-fire'},{l:'Sandalwood Icon',c:'pal-royal'},
+];
+const gt=document.getElementById('galTrack');
+[...GL,...GL].forEach(g=>{
+  gt.innerHTML+=`<div class="gal-item">
+    <div class="gal-inner ${g.c}" style="background-image:radial-gradient(ellipse at 40% 40%,rgba(224,92,0,.22),transparent)"></div>
+    <div class="gal-lbl">${g.l}</div>
+  </div>`;
+});
+
+// SCROLL REVEAL
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+</script>
+</body>
+</html>
